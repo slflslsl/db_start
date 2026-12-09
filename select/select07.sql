@@ -171,3 +171,286 @@ select deptno, job, avg(sal)
 from emp
 group by deptno, job --  부서별로 나눈 걸 확인 가능
 order by job, deptno desc;
+
+SELECT
+    deptno AS "부서",
+    AVG(sal) AS "평균 급여" -- 4 마지막으로 모은 부서들의 부서별 평균 급여 계산함
+FROM emp
+WHERE sal >= 1500 -- 1 직원이 1500 이상인 직원 모으기 ( 급여가 1500 미만인 직원은 제외)
+GROUP BY deptno -- 2 모은 직원들을 부서별로 그룹화
+HAVING AVG(sal) >= 2500; -- 3 부서 별로 봤을 때 평균 급여가 2500 이상인 부서
+
+
+--emp 전체 sal 급여 평균
+
+select
+	avg(sal) AS "급여 평균"
+from emp
+
+
+--emp 30번부서사람들 평균급여
+select *
+from emp
+
+select
+	deptno AS "부서번호",
+	trunc(avg(sal)) AS "평균급여"
+from emp
+where deptno = 30
+GROUP BY deptno;
+
+--emp 각부서별 평균 급여
+select
+	deptno, avg(sal)
+from emp
+group by deptno;
+
+--emp 각부서별 인원과 평균 급여
+select
+	deptno,
+	count(*) 인원수,
+	avg(sal) 평균급여
+from emp
+group by deptno;
+
+--emp 각 직업별 평균 급여
+select
+	job, avg(sal)
+from emp
+group by job;
+
+
+--emp 각 직업별 가장 높은 급여 얼마?
+select
+	job, max(sal)
+from emp
+group by job;
+
+
+--emp 각 부서별 가장 높은 급여 얼마?
+select
+	deptno, max(sal)
+from emp
+group by deptno
+
+-- -------------------------- 걍 문제 아닌 예시
+SELECT
+    deptno,
+    COUNT(*) AS 인원수,
+    AVG(sal) AS 평균급여
+FROM emp
+GROUP BY deptno;
+
+-- --------------------------------------------
+-- 다시 다른 문제
+
+1. student 테이블을 참고해서 진행하세요.
+학생들의 이름과 주민번호, 생일 그리고  jumin, birthday 참고해서 
+태어난 날짜별로 분기를 표시하는 쿼리를 작성하세요.
+태어난 월에 따라서 각 분기로 표시
+1~3 1분기
+4~6 2분기
+7~9 3분기
+10~12 4분기
+select *
+from student
+
+select
+	name AS "NAME",
+	jumin AS "JUMIN",
+	to_char(birthday, 'YY/MM/DD') AS "BIRTHDAY",
+		case
+			when extract(month from birthday) between 1 and 3 then '1분기'
+			when extract(month from birthday) between 4 and 6 then '2분기'
+			when extract(month from birthday) between 7 and 9 then '3분기'
+			else '4분기'
+		end AS "분기"
+from student
+
+SELECT
+    name AS "NAME",
+    jumin AS "JUMIN",
+    to_char(birthday, 'YY/MM/DD') AS "BIRTHDAY",
+    CEIL(EXTRACT(MONTH FROM birthday) / 3.0) || '분기' AS "분기"
+FROM student;
+
+
+
+2.
+emp 테이블을 조회하여 empno , ename , sal , LEVEL(급여등급)을 출력하세요.
+단 급여등급은 sal 을 기준으로
+1 - 1000 이면 Level 1,
+1001 - 2000 이면 Level 2,
+2001 - 3000 이면 Level 3,
+3001 - 4000 이면 Level 4 ,
+4001 보다 많으면 Level 5 로 출력하세요.
+select *
+from emp
+
+SELECT
+    empno AS "EMPNO",
+    ename AS "ENAME",
+    sal AS "SAL",
+    CASE
+        WHEN sal BETWEEN 1 AND 1000 THEN 'Level 1'
+        WHEN sal BETWEEN 1001 AND 2000 THEN 'Level 2' 
+        WHEN sal BETWEEN 2001 AND 3000 THEN 'Level 3'
+        WHEN sal BETWEEN 3001 AND 4000 THEN 'Level 4'
+        ELSE 'Level 5'
+    END AS "급여등급"
+FROM emp;
+
+기타 복수행 함수
+
+-- emp 부서와 직업별 평균 급여와 사원수
+select 
+	deptno, job, avg(sal), count(*)
+from emp
+group by deptno, job;
+
+--emp 부서별 평균 급여와 사원수
+select 
+	deptno, avg(sal), count(*)
+from emp
+group by deptno, job
+
+--emp 전체 평균 급여와 사원수
+select
+	avg(sal), count(*)
+from emp;
+
+-- ------------------------------------------------ 위 3개 결과를 하나로
+-- emp 부서와 직업별 평균 급여와 사원수
+select 
+	deptno, job, avg(sal) 평균급여, count(*) 사원수
+from emp
+group by deptno, job
+union all
+--emp 부서별 평균 급여와 사원수
+select 
+	deptno, null, avg(sal), count(*)
+from emp
+group by deptno, job
+union all
+--emp 전체 평균 급여와 사원수
+select
+	null, null, avg(sal), count(*)
+from emp
+order by deptno, job;
+-- order by 1, 2;
+
+-- 위 같은 개고생 안 하게 해주는 함수
+
+group by ROLLUP
+-- 
+select deptno, job, avg(sal) 평균급여, count(*) 사원수
+from emp
+group by ROLLUP(deptno, job);
+-- group by rollup(1, 2);
+
+group by ROLLUP(job, deptno, empno)
+group by ROLLUP job, deptno  두개 돌고
+group by job (하나 돌고)
+() 전체로 돌고
+
+select deptno, job, avg(sal) 평균급여, count(*) 사원수
+from emp
+group by cube(deptno, job)
+order by 1,2;
+
+roll up
+1 deptno, job
+2 deptno
+3 ()
+
+cube
+1 deptno, job
+2 deptno
+3         job -- 균형있게
+
+/********************/
+순위 RANK() OVER (order by 정렬기준)
+그룹 단위 그룹 내 순위 RANK() OVER (partition by order by 정렬기준)
+
+DENSE_RANK()
+
+select
+	ename,
+	sal
+from emp
+order by sal desc;
+
+SELECT
+    ename,
+    sal,
+    RANK() OVER (ORDER BY sal DESC) AS "RANK", 
+    DENSE_RANK() OVER (ORDER BY sal) AS "DENSE_RANK"
+FROM emp;
+
+
+SELECT
+    deptno,
+    job,
+    AVG(sal) AS 평균급여,
+    COUNT(*) AS 사원수
+FROM emp
+GROUP BY deptno, job
+ORDER BY deptno, job;
+
+SELECT
+    deptno,
+    job,
+    AVG(sal) AS 평균급여,
+    COUNT(*) AS 사원수
+FROM emp
+GROUP BY ROLLUP(deptno, job)
+ORDER BY deptno, job;
+
+SELECT
+    deptno,
+    job,
+    AVG(sal) AS 평균급여,
+    COUNT(*) AS 사원수
+FROM emp
+GROUP BY CUBE(deptno, job)
+ORDER BY deptno, job;
+
+/*emp2 테이블을 기준으로 아래 정보를 출력
+사원들 중에 70년대 생이면서 지역번호를 기준으로 서울(02), 경기도(031)에 거주하는
+사원들의 정보를 아래와 같이 출력하시오.
+사번, 이름, 생년월일, 취미, 급여(pay), 성과급(급여의 150%)
+, 직원분류(단, 가족과 같은 직원이라서 family로 표기)  [※뒤쪽 문구를 family 로 변경]
+,전화번호, 급여수준
+(단, 급여수준은 아래와 같이 분류)
+3500만 1원 ~ 4500만 : '하'
+4500만 1원 ~ 6천만 : '중"
+6000만 1원 이상 : '상'
+그 외... : '화이팅'
+*/
+select *
+from emp2
+
+SELECT
+	empno AS "사번",
+	name AS "이름",
+	to_char(birthday, 'YY/MM/DD') AS "생년월일",
+	hobby AS "취미",
+	pay AS "급여",
+	ROUND(pay * 1.5) AS "성과급",
+	CASE
+		WHEN STRPOS(emp_type, ' ') > 0
+			THEN SUBSTR(emp_type, 1, STRPOS(emp_type, ' ') - 1) || ' family'
+		ELSE emp_type
+	END AS "직원 분류",
+	tel AS "TEL",
+	CASE
+		WHEN pay > 35000000 AND pay <= 45000000 THEN '하'
+		WHEN pay > 45000000 AND pay <= 60000000 THEN '중'
+		WHEN pay > 60000000 THEN '상'
+		ELSE '화이팅'
+	END AS "급여수준"
+FROM emp2
+WHERE EXTRACT('year' FROM birthday) BETWEEN 1970 AND 1979
+  AND SUBSTR(tel, 1, STRPOS(tel, ')') - 1) IN ('02', '031');
+
+
