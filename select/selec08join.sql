@@ -161,3 +161,22 @@ from student s, professor p, department d
 where s.profno = p.profno
  and s.deptno1 = d.deptno
  and s.deptno1 = 101;
+
+ ----------
+집에서 조작해볼 것들
+SELECT s.name, p.name -- 학생 이름과 교수 이름을 출력한다.
+FROM student s --student 테이블을 가져오고 s라고 이름 붙인다
+INNER JOIN professor p -- inner join 의미 : 다른 테이블과 일치하는 데이터끼리 연결
+ON s.profno = p.profno; --  연결 기준이 필요해서 이걸 쓰는 거 ON // 학생 테이블의 교수번호와 교수 테이블의 교수번호가 같은 행끼리 연결하라는 뜻.
+
+SELECT s.name, d.dname
+FROM student s
+INNER JOIN department d
+ON s.deptno1 = d.deptno;
+
+SELECT s.name, p.name, d.dname
+FROM student s
+INNER JOIN professor p 
+ON s.profno = p.profno
+INNER JOIN department d
+ON s.deptno1 = d.deptno;
