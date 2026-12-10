@@ -180,3 +180,161 @@ INNER JOIN professor p
 ON s.profno = p.profno
 INNER JOIN department d
 ON s.deptno1 = d.deptno;
+
+select s.name 학생이름, s.deptno1 학생학과번호, d.dname 학생의학과명, p.name 교수명, p.deptno 교수의학과번호
+from student s, department d, professor p
+where s.deptno1 = d.deptno
+and s.profno = p.profno;
+
+select s.name, s.deptno1, p.name, p.deptno, d.dname
+from student s, department d, professor p
+where s.profno = p.profno
+and p.deptno = d.deptno;
+
+3) 학생명, 학생학과번호, 학생의학과명, 교수명, 교수학과번호, 교수의 학과명
+SELECT
+    s.name AS "학생명",
+    s.deptno1 AS "학생학과번호",
+    ds.dname AS "학생의학과명",
+    p.name AS "교수명",
+    p.deptno AS "교수학과번호",
+    dp.dname AS "교수의 학과명"
+FROM student s, professor p, department ds, department dp
+WHERE s.profno = p.profno
+AND s.deptno1 = ds.deptno
+AND p.deptno = dp.deptno;
+
+------------
+조인
+inner join
+outer join
+
+등가조인 = 조인 연결 조건이 같다
+비등가조인 = 조인 연결 조건이 같은 게 아니라 다른 비교 조건으로 연결
+
+select * from customer
+select * from gift;
+
+point 누적점수 -> gift g_start와 g_end 사이에 들어가는 기준으로 연결(사은품 수령)
+
+select c.gname AS "고객 이름", g.gname AS "사은품"
+from customer c, gift g
+-- where c.point >= g.g_start AND c.point <= g.g_end;
+where c.point between g.g_start and g.g_end;
+
+self join
+그냥 조인인데
+table a, table b 조인
+table A, table A 같은 테이블을 대상으로 조회 -> 셀프조인
+
+
+-- mgr 컬럼 = 매니저 ( 내 직속 상사의 번호는 mgr 컬럼의 값인 번호로 조회하면 된다 )
+select *
+from emp;
+
+select e1.empno, e1.ename, e1.mgr, e2.empno, e2.ename
+from emp e1, emp e2 -- 자기 자신 N개를 불러옴 ex) emp, emp ##### null 상사가 없는 앤 제외됨 이너 조인이라서
+where e1.mgr = e2.empno; -- mrg이랑 empno 연결
+
+select e1.empno, e1.ename, e1.mgr, e2.empno, e2.ename
+from emp e1 left outer join emp e2 -- 자기 자신 N개를 불러옴 ex) emp, emp #### 이건 아우터 조인이라 null인 상사가 없는 애도 출력됨
+on e1.mgr = e2.empno; -- mrg이랑 empno 연결
+
+select *
+from emp2
+
+select e1.empno, e1.name, e1.pempno, e2.empno, e2.name
+from emp2 e1, emp2 e2
+where e1.pempno = e2.empno
+order by e1.empno, e1.name, e1.pempno, e2.empno, e2.name;
+
+1.
+student, score, hakjum 테이블을 활용하여 다음 정보를 출력하세요.
+각 학생 별로 점수가 몇점이고 그 점수가 어떤 학점인지를 확인하고 싶습니다.
+
+학번 이름 점수 학점 순으로 조회하세요.
+select *
+from student -- 학생
+select *
+from score -- 점수
+select *
+from hakjum -- 학점
+
+select
+	stu.studno AS "학번",
+	stu.name AS "이름",
+	sco.total AS "점수",
+	hkj.grade AS "학점"
+from student stu, score sco, hakjum hkj
+where stu.studno = sco.studno
+and sco.total between min_point and max_point
+ORDER BY sco.total DESC;
+
+
+2.
+student, score, hakjum 테이블을 활용하여 다음 정보를 출력하세요.
+각 학생 별로 점수가 몇점이고 그 점수가 어떤 학점인지를 확인하고 싶습니다.
+
+학번 이름 점수 학점 순으로 조회하세요.
+
+위 내역에서 101, 102 학과에 속한 학생들의 정보만 보여주세요.
+select *
+from student -- 학생
+select *
+from score -- 점수
+select *
+from hakjum -- 학점
+
+select
+	stu.studno AS "학번",
+	stu.name AS "이름",
+	sco.total AS "점수",
+	hkj.grade AS "학점"
+from student stu, score sco, hakjum hkj
+where stu.studno = sco.studno
+and sco.total between min_point and max_point
+and stu.deptno1 in (101, 102)
+ORDER BY sco.total DESC;
+
+
+
+3.
+--학생 테이블(student)과 학과 테이블(department) , 교수 테이블(professor) 을 Join하여
+--301학과 속한 교수를 제외한 교수를 지도교수로 두고 있는
+--학생의 이름과 학생의 학년, 
+-- 학생의 지도교수 이름, 
+-- 지도교수의 학과 번호, 
+-- 지도교수가 속한 학과이름
+-- 을 출력하세요.
+select *
+from student
+select *
+from department
+select *
+from professor
+
+select 
+	s.name AS "NAME",
+	s.grade AS "GRADE",
+	p.name AS "NAME_1",
+	p.deptno AS "DEPTNO",
+	d.dname AS "DNAME"
+from student s, professor p, department d
+where s.profno = p.profno
+and p.deptno = d.deptno
+and p.deptno <> 301
+
+select 
+    s.name AS "NAME",
+    s.grade AS "GRADE",
+    p.name AS "NAME_1",
+    p.deptno AS "DEPTNO",
+    d.dname AS "DNAME"
+from 
+	student s 
+	    inner join professor p
+	        on s.profno = p.profno
+	    inner join department d
+	        on p.deptno = d.deptno
+where
+    p.deptno <> 301;
